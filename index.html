@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Retro-styled weather app with animated weather effects and real-time forecasts">
+    <title>RetroWeather - Your Vintage Weather Companion</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Animated Background Canvas -->
+    <canvas id="weatherCanvas"></canvas>
+    
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="title">
+                <span class="title-icon">☁</span>
+                RetroWeather
+                <span class="title-icon">☀</span>
+            </h1>
+            <div class="header-controls">
+                <button id="refreshBtn" class="btn btn-icon" title="Refresh Weather">
+                    <span class="refresh-icon">↻</span>
+                </button>
+                <button id="settingsBtn" class="btn btn-icon" title="Settings">
+                    <span class="settings-icon">⚙</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Search Bar -->
+        <div class="search-container">
+            <input 
+                type="text" 
+                id="citySearch" 
+                class="search-input" 
+                placeholder="Search city..."
+                autocomplete="off"
+            >
+            <button id="searchBtn" class="btn btn-search">Search</button>
+            <button id="locationBtn" class="btn btn-location" title="Use My Location">
+                <span class="location-icon">📍</span>
+            </button>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="loading-state hidden">
+            <div class="loading-spinner"></div>
+            <p class="loading-text">Loading weather data...</p>
+        </div>
+
+        <!-- Error State -->
+        <div id="errorState" class="error-state hidden">
+            <div class="error-icon">⚠</div>
+            <p class="error-text" id="errorText"></p>
+            <button id="retryBtn" class="btn btn-primary">Retry</button>
+        </div>
+
+        <!-- Main Weather Display -->
+        <main id="weatherDisplay" class="weather-display hidden">
+            <!-- Current Weather Card -->
+            <div class="weather-card main-card">
+                <div class="location-info">
+                    <h2 class="location-name" id="locationName">--</h2>
+                    <p class="location-time" id="locationTime">--</p>
+                </div>
+
+                <div class="current-weather">
+                    <div class="weather-icon-large" id="weatherIconLarge">
+                        <span class="icon-display">☀</span>
+                    </div>
+                    <div class="temperature-display">
+                        <div class="temp-main">
+                            <span class="temp-value" id="tempValue">--</span>
+                            <span class="temp-unit">°</span>
+                            <button id="unitToggle" class="unit-toggle">C</button>
+                        </div>
+                        <p class="weather-description" id="weatherDescription">--</p>
+                        <p class="feels-like">Feels like <span id="feelsLike">--</span>°</p>
+                    </div>
+                </div>
+
+                <div class="weather-details">
+                    <div class="detail-item">
+                        <span class="detail-icon">💧</span>
+                        <div class="detail-info">
+                            <p class="detail-label">Humidity</p>
+                            <p class="detail-value" id="humidity">--%</p>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-icon">💨</span>
+                        <div class="detail-info">
+                            <p class="detail-label">Wind</p>
+                            <p class="detail-value" id="windSpeed">-- km/h</p>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-icon">🌡</span>
+                        <div class="detail-info">
+                            <p class="detail-label">Pressure</p>
+                            <p class="detail-value" id="pressure">-- hPa</p>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-icon">👁</span>
+                        <div class="detail-info">
+                            <p class="detail-label">Visibility</p>
+                            <p class="detail-value" id="visibility">-- km</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sun-times">
+                    <div class="sun-time">
+                        <span class="sun-icon">🌅</span>
+                        <div>
+                            <p class="sun-label">Sunrise</p>
+                            <p class="sun-value" id="sunrise">--:--</p>
+                        </div>
+                    </div>
+                    <div class="sun-time">
+                        <span class="sun-icon">🌇</span>
+                        <div>
+                            <p class="sun-label">Sunset</p>
+                            <p class="sun-value" id="sunset">--:--</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5-Day Forecast -->
+            <div class="forecast-section">
+                <h3 class="forecast-title">5-Day Forecast</h3>
+                <div class="forecast-container" id="forecastContainer">
+                    <!-- Forecast cards will be inserted here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Settings</h2>
+                <button class="modal-close" id="closeSettings">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-section">
+                    <label for="apiKeyInput" class="settings-label">OpenWeatherMap API Key</label>
+                    <input 
+                        type="text" 
+                        id="apiKeyInput" 
+                        class="settings-input" 
+                        placeholder="Enter your API key"
+                    >
+                    <p class="settings-hint">
+                        Get your free API key at 
+                        <a href="https://openweathermap.org/api" target="_blank" rel="noopener">
+                            openweathermap.org
+                        </a>
+                    </p>
+                </div>
+                <div class="settings-section">
+                    <label class="settings-label">Temperature Unit</label>
+                    <div class="toggle-group">
+                        <button class="toggle-btn active" data-unit="metric">Celsius</button>
+                        <button class="toggle-btn" data-unit="imperial">Fahrenheit</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="saveSettings" class="btn btn-primary">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- API Key Setup Modal (First Time) -->
+    <div id="setupModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Welcome to RetroWeather!</h2>
+            </div>
+            <div class="modal-body">
+                <p class="setup-message">
+                    To get started, you'll need a free API key from OpenWeatherMap.
+                </p>
+                <ol class="setup-steps">
+                    <li>Visit <a href="https://openweathermap.org/api" target="_blank" rel="noopener">openweathermap.org</a></li>
+                    <li>Sign up for a free account (no credit card required)</li>
+                    <li>Copy your API key</li>
+                    <li>Paste it below</li>
+                </ol>
+                <div class="settings-section">
+                    <label for="setupApiKeyInput" class="settings-label">API Key</label>
+                    <input 
+                        type="text" 
+                        id="setupApiKeyInput" 
+                        class="settings-input" 
+                        placeholder="Enter your API key"
+                    >
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="saveSetup" class="btn btn-primary">Get Started</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
